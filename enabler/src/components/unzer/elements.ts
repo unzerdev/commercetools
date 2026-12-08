@@ -84,7 +84,7 @@ export interface UnzerSubmitResult {
  * that element, which is why no `submit()` is typed here.
  *
  * Every SETTER is optional, and every one of them is called by exactly one place: the customer setters by the
- * base component, the basket setter by the instalment surface, and the wallet setters by their own wallet
+ * base component, the basket setter by the Paylater surfaces, and the wallet setters by their own wallet
  * surface. An SDK that predates any of them exposes none, and a payment must never depend on one.
  */
 export interface UnzerPaymentElement extends HTMLElement {
@@ -97,13 +97,13 @@ export interface UnzerPaymentElement extends HTMLElement {
   setApplePayData?: (data: Record<string, unknown>) => void | Promise<unknown>;
   setGooglePayData?: (data: Record<string, unknown>) => void | Promise<unknown>;
   /**
-   * The purchase's figures: the total in MAJOR units, the currency, and the country. The INSTALMENT surface
-   * fetches its plan list from the vendor on mount and that fetch is refused without them.
+   * The purchase's figures: the total in MAJOR units, the currency, and the country. The PAYLATER surfaces fetch
+   * their plan list and their credit agreement draft from the vendor and that fetch is refused without them.
    */
   setBasketData?: (data: {
     amount: number;
     currencyType: string;
-    /** ISO-3166 alpha-2 of the purchase; the instalment plan fetch is refused without it. */
+    /** ISO-3166 alpha-2 of the purchase; the Paylater terms fetch is priced per country. */
     country?: string;
   }) => void | Promise<unknown>;
   /**

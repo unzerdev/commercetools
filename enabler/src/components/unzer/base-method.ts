@@ -4,8 +4,8 @@
  *
  * Mounting the elements, prefilling the customer, both submission paths, the charge and the error surface are
  * shared here, while a method that has to hand the vendor something extra before it can be paid with says so
- * in ONE overridden method. Today that is the wallets (their own sheet data) and the instalment surface (the
- * purchase's figures for its plan list) - `methods/*.ts`.
+ * in ONE overridden method. Today that is the wallets (their own sheet data) and the Paylater surfaces (the
+ * purchase's figures for their plan list and credit agreement draft) - `methods/*.ts`.
  *
  * THE MOUNT, in order: `<unzer-payment publicKey locale>` wrapping the method's own element (plus
  * `<unzer-customer-form>` for a method that shows one), the customer prefill, then {@link configureSurface},
@@ -182,7 +182,7 @@ export class UnzerBaseMethodComponent extends BaseComponent {
       }
       paymentEl.appendChild(methodEl);
 
-      if (this.method.requiresCustomerData && customerFormNeeded(this.shopperPrefill(), this.config.customerType)) {
+      if (this.method.requiresCustomerData && customerFormNeeded(this.shopperPrefill())) {
         paymentEl.appendChild(document.createElement('unzer-customer-form'));
       }
       this.paymentEl = paymentEl;

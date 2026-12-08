@@ -8,7 +8,7 @@
  *
  * - `base-method.ts`   the whole shared surface: mount, customer prefill, both submission paths, the charge.
  * - `methods/wallet.ts`     Apple Pay / Google Pay - each hands the vendor its own payment-sheet data.
- * - `methods/installment.ts` the instalment surface - hands the vendor the purchase's figures for its plans.
+ * - `methods/basket.ts`     the Paylater surfaces - hand the vendor the purchase's figures for their terms.
  * - `elements.ts`      the vendor element shapes and the code → tag table.
  * - `customer-data.ts` the customer mappings, both directions, as pure functions.
  *
@@ -25,13 +25,13 @@ import type { BaseOptions } from '../../payment-enabler/payment-enabler-psp';
 import type { PaymentMethodView } from '../../payment-enabler/payment-config';
 import { UnzerBaseMethodComponent } from './base-method';
 import { UnzerApplePayMethodComponent, UnzerGooglePayMethodComponent } from './methods/wallet';
-import { UnzerInstalmentMethodComponent } from './methods/installment';
+import { UnzerBasketMethodComponent } from './methods/basket';
 
 export { UNZER_METHOD_ELEMENTS } from './elements';
 export { toCompactBirthDate } from './customer-data';
 export { UnzerBaseMethodComponent } from './base-method';
 export { UnzerApplePayMethodComponent, UnzerGooglePayMethodComponent } from './methods/wallet';
-export { UnzerInstalmentMethodComponent } from './methods/installment';
+export { UnzerBasketMethodComponent } from './methods/basket';
 
 /**
  * The surface type a mounted method is, whichever class it turned out to be. Callers hold the base type
@@ -42,9 +42,9 @@ export type UnzerMethodComponent = UnzerBaseMethodComponent;
 /**
  * The class for one method, chosen from what the processor said the surface needs.
  *
- * A wallet first (its sheet data decides which setter), then the instalment surface (the purchase's figures),
- * then the base. The order matters only in that no method is ever both - a wallet needs no plan list, and the
- * instalment surface has no sheet.
+ * A wallet first (its sheet data decides which setter), then the basket surface (the purchase's figures), then
+ * the base. The order matters only in that no method is ever both - a wallet needs no basket figures, and a
+ * Paylater surface has no sheet.
  */
 const componentClassFor = (method: PaymentMethodView): typeof UnzerBaseMethodComponent => {
   if (method.wallet?.kind === 'applepay') {
@@ -54,7 +54,7 @@ const componentClassFor = (method: PaymentMethodView): typeof UnzerBaseMethodCom
     return UnzerGooglePayMethodComponent;
   }
   if (method.needsAmountData) {
-    return UnzerInstalmentMethodComponent;
+    return UnzerBasketMethodComponent;
   }
   return UnzerBaseMethodComponent;
 };

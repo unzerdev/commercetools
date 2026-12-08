@@ -24,9 +24,9 @@ import {
  */
 /**
  * `needsAmountData` - which SURFACE needs the purchase's figures (amount, currency, country) before it can be
- * paid with. The instalment surface alone: it fetches a plan list from the vendor on mount, and the vendor
- * refuses that fetch without them. Handing the figures to any other method would state the amount
- * twice, and the server is the one authority on what is charged.
+ * paid with. The Paylater family: the instalment surface fetches its plan list from them, and the invoice and
+ * direct-debit surfaces the credit agreement draft (SECCI) link the shopper must see. Every other method is
+ * paid from what its element already holds, and the server stays the one authority on what is charged.
  */
 /**
  * `showsTransferInstructions` - whose answer ends in an ACCOUNT the shopper must transfer to.
@@ -49,6 +49,15 @@ describe('surfaceTraits - the four static facts a checkout surface needs per met
 
   it('describes the instalment: a described payer AND the purchase figures its plan list needs', () => {
     expect(surfaceTraits('paylater-installment')).toEqual({
+      requiresCustomerData: true,
+      needsAmountData: true,
+      rendersOwnPayButton: false,
+      carriesClickToPay: false,
+    });
+  });
+
+  it('describes the invoice: a described payer AND the purchase figures its credit agreement draft needs', () => {
+    expect(surfaceTraits('paylater-invoice')).toEqual({
       requiresCustomerData: true,
       needsAmountData: true,
       rendersOwnPayButton: false,
@@ -90,11 +99,11 @@ describe('showsTransferInstructions', () => {
 });
 
 describe('needsAmountData', () => {
-  it('is true for the instalment surface', () => {
-    expect(needsAmountData('paylater-installment')).toBe(true);
+  it.each(['paylater-installment', 'paylater-invoice', 'paylater-direct-debit'])('is true for %s', (code) => {
+    expect(needsAmountData(code)).toBe(true);
   });
 
-  it.each(['card', 'paylater-invoice', 'paylater-direct-debit', 'klarna', 'paypal', 'googlepay'])(
+  it.each(['card', 'sepa-direct-debit', 'klarna', 'paypal', 'googlepay', 'invoice-secured'])(
     'is false for %s',
     (code) => {
       expect(needsAmountData(code)).toBe(false);

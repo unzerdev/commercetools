@@ -302,7 +302,7 @@ export function makeFakeProviderModule(): ProviderModule {
        */
       traits: jest.fn<ProviderModule['surface']['traits']>().mockImplementation((code: string) => ({
         requiresCustomerData: code.startsWith('paylater-') || code === 'klarna',
-        needsAmountData: code === 'paylater-installment',
+        needsAmountData: code.startsWith('paylater-'),
         rendersOwnPayButton: code === 'applepay' || code === 'googlepay',
         carriesClickToPay: code === 'card',
       })),

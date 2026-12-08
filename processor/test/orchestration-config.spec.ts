@@ -571,11 +571,11 @@ describe('orchestration/payment-config + store-config', () => {
   });
 
   /**
-   * The purchase COUNTRY and the per-method figures flag. The instalment surface fetches its plan list
-   * on mount and the vendor refuses that fetch without a country, so the config carries the SAME country the
-   * eligibility filter judged the method by - one answer, not two. Every other method needs none of it.
+   * The purchase COUNTRY and the per-method figures flag. The Paylater surfaces fetch their plan list and their
+   * credit agreement draft on mount and the vendor refuses that fetch without a country, so the config carries the
+   * SAME country the eligibility filter judged the method by - one answer, not two. Every other method needs none.
    */
-  test('getPaymentConfig: carries the purchase country and flags only the instalment surface', async () => {
+  test('getPaymentConfig: carries the purchase country and flags only the Paylater surfaces', async () => {
     provider.introspection.availableMethods = jest
       .fn<typeof provider.introspection.availableMethods>()
       .mockResolvedValue([
@@ -597,11 +597,24 @@ describe('orchestration/payment-config + store-config', () => {
           customerTypes: [],
           cardNetworks: [],
         },
+        {
+          code: 'paylater-invoice',
+          supportsAuthorize: true,
+          supportsCharge: true,
+          countries: [],
+          currencies: [],
+          customerTypes: [],
+          cardNetworks: [],
+        },
       ]);
     ports.paymentMethodsStore.readWithVersion = jest
       .fn<typeof ports.paymentMethodsStore.readWithVersion>()
       .mockResolvedValue({
-        value: persisted([method(), method({ paymentMethodCode: 'paylater-installment' })]),
+        value: persisted([
+          method(),
+          method({ paymentMethodCode: 'paylater-installment' }),
+          method({ paymentMethodCode: 'paylater-invoice' }),
+        ]),
         version: 1,
       });
     ports.cartReader.getCart = jest.fn<typeof ports.cartReader.getCart>().mockResolvedValue({
@@ -618,6 +631,7 @@ describe('orchestration/payment-config + store-config', () => {
     expect(res.paymentMethods.map((m) => [m.code, m.needsAmountData])).toEqual([
       ['card', false],
       ['paylater-installment', true],
+      ['paylater-invoice', true],
     ]);
   });
 

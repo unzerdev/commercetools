@@ -317,9 +317,10 @@ project store). Each rejects with `403`.
 The enabler bootstraps from `GET /operations/payment-config`, which carries the shopper public key
 for the active mode, the locale, the session cart `amount`
 (minor units, no surcharge), the purchase `country` and the enabled cart-eligible methods with their
-locale-resolved name/description, minor-unit surcharge and `needsAmountData` — true only for the
-instalment surface, which is handed the amount, currency and country through the vendor element's own
-`setBasketData` so it can fetch its plan list. The
+locale-resolved name/description, minor-unit surcharge and `needsAmountData` — true for the Paylater
+surfaces (invoice, installment, direct debit), which are handed the amount, currency and country through the
+vendor element's own `setBasketData`: the installment surface fetches its plan list with them, and the invoice
+and direct-debit surfaces the credit agreement draft (SECCI) link the shopper must see. The
 shopper tokenizes inside the Unzer element: the HOST's pay button (commercetools Checkout's "Complete
 purchase", a storefront's own) calls the component's `submit()`, which clicks the hidden submit control
 inside `<unzer-checkout>`; the vendor tokenizes and reports the single-use resource id through

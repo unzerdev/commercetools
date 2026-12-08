@@ -16,8 +16,8 @@ import {
 /**
  * The `<unzer-payment>` stand-in. The real SDK defines `setBasketData` and `setCustomerData` on the element's
  * prototype; this stub offers both and records every push, which is how the specs pin WHAT the component hands
- * the vendor: the customer for every method, and the cart amount only for a method the merchant asked
- * basket data for.
+ * the vendor: the customer for every method, and the cart amount only for a method whose surface needs the
+ * purchase's figures.
  */
 class UnzerPaymentStub extends HTMLElement {
   basketData: Array<{ amount: number; currencyType: string; country?: string }> = [];
@@ -93,6 +93,7 @@ const defineUnzerElements = () => {
     'unzer-card',
     'unzer-paylater-invoice',
     'unzer-paylater-installment',
+    'unzer-paylater-direct-debit',
     'unzer-customer-form',
     'unzer-apple-pay',
     'unzer-google-pay',
@@ -215,7 +216,7 @@ describe('UnzerMethodComponent', () => {
       /** The session cart total in minor units, and the exponent it is denominated at. */
       amount?: number;
       fractionDigits?: number;
-      /** The purchase country the instalment plan fetch is priced for. */
+      /** The purchase country the Paylater terms fetch is priced for. */
       country?: string;
       /** What the HOST states about the payer at mount time, over the processor's own prefill. */
       customer?: ComponentOptions['customer'];
@@ -555,9 +556,8 @@ describe('UnzerMethodComponent', () => {
   });
 
   /**
-   * The BASKET push, which is the merchant's switch made visible: `sendsBasketData` is their
-   * `sendBasketData` config projected for the surface, and the element is handed the purchase's figures only
-   * when it is on. The object is the reference integration's exactly - `{ amount, currencyType }`, amount in
+   * The BASKET push: the element is handed the purchase's figures only when the processor flags the surface with
+   * `needsAmountData`. The object is the reference integration's exactly - `{ amount, currencyType }`, amount in
    * MAJOR units - and the amount is the bare cart total: the surcharge is the server's business (P4).
    */
   describe('UnzerMethodComponent — the basket push', () => {
@@ -582,7 +582,7 @@ describe('UnzerMethodComponent', () => {
     });
 
     /**
-     * The COUNTRY, which is what the instalment plan fetch was refused without: a lender prices a plan per
+     * The COUNTRY, which is what the Paylater terms fetch was refused without: a lender prices a plan per
      * market, so it is part of the question. A cart that names none pushes the figures without it rather than
      * inventing one.
      */
@@ -591,6 +591,41 @@ describe('UnzerMethodComponent', () => {
       await component.mount('#method');
 
       expect(mountedPayment().basketData).toEqual([{ amount: 19.99, currencyType: 'EUR' }]);
+    });
+
+    /**
+     * The PAYLATER surfaces. Invoice and direct debit show the credit agreement draft (SECCI) link only once the
+     * element knows the amount and currency, so each pushes them itself - and keeps its customer form.
+     */
+    it.each([
+      ['paylater-invoice', 'unzer-paylater-invoice'],
+      ['paylater-direct-debit', 'unzer-paylater-direct-debit'],
+      ['paylater-installment', 'unzer-paylater-installment'],
+    ])('hands the %s surface the purchase figures', async (code, tag) => {
+      const method = { ...paylaterMethod, code, needsAmountData: true };
+      const { component } = build({ method });
+      await component.mount('#method');
+
+      expect(mountedPayment().querySelector(tag)).not.toBeNull();
+      expect(mountedPayment().querySelector('unzer-customer-form')).not.toBeNull();
+      expect(mountedPayment().basketData).toEqual([{ amount: 19.99, currencyType: 'EUR', country: 'DE' }]);
+    });
+
+    /**
+     * The vendor keeps the figures in one store for the whole page, so the invoice must not depend on an
+     * instalment surface mounted before it: after a switch, the NEW element is handed its own.
+     */
+    it('pushes the figures again on the invoice mounted after an instalment', async () => {
+      const installment = build({ method: { ...paylaterMethod, code: 'paylater-installment', needsAmountData: true } });
+      await installment.component.mount('#method');
+      document.querySelector('#method')!.innerHTML = '';
+
+      const invoice = build({ method: { ...paylaterMethod, needsAmountData: true } });
+      await invoice.component.mount('#method');
+
+      expect(document.querySelectorAll('unzer-payment')).toHaveLength(1);
+      expect(mountedPayment().querySelector('unzer-paylater-invoice')).not.toBeNull();
+      expect(mountedPayment().basketData).toEqual([{ amount: 19.99, currencyType: 'EUR', country: 'DE' }]);
     });
 
     it('pushes nothing when the config carries no amount', async () => {
@@ -857,7 +892,7 @@ describe('UnzerMethodComponent', () => {
     });
   });
 
-  // The component pushes no basket for a method the merchant did not ask one for, and the CUSTOMER it does push
+  // The component pushes no basket for a method whose surface needs no figures, and the CUSTOMER it does push
   // is `setCustomerData` alone — the field-by-field setter stays the fallback.
   it('pushes no basket and no field-by-field customer data for a plain card', async () => {
     const { component } = build();
@@ -916,9 +951,26 @@ describe('UnzerMethodComponent', () => {
     expect(host.querySelector('unzer-payment > unzer-customer-form')).not.toBeNull();
   });
 
-  /** A business payer always gets the form: the vendor's company fields are never prefilled. */
-  it('mounts the customer form for a business payer even with a complete prefill', async () => {
+  /**
+   * A business payer with a complete prefill gets no form either: the company name travels in the prefill and the
+   * method element asks the company type itself once the customer is declared B2B.
+   */
+  it('mounts no customer form for a business payer with a complete prefill, and declares it B2B', async () => {
     const { component } = build({ method: paylaterMethod, shopper: { ...completeShopper, company: 'Acme GmbH' } });
+    await component.mount('#method');
+
+    expect(host.querySelector('unzer-customer-form')).toBeNull();
+    expect(mountedPayment().loadedCustomerData[0]).toMatchObject({
+      company: 'Acme GmbH',
+      customerSettings: { type: 'B2B' },
+    });
+  });
+
+  it('mounts the customer form for a business payer whose prefill lacks the billing address', async () => {
+    const { component } = build({
+      method: paylaterMethod,
+      shopper: { ...completeShopper, company: 'Acme GmbH', billingAddress: undefined },
+    });
     await component.mount('#method');
 
     expect(host.querySelector('unzer-payment > unzer-customer-form')).not.toBeNull();

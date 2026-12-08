@@ -25,13 +25,13 @@ export interface PaymentMethodView {
    * Whether this method's charge needs a DESCRIBED CUSTOMER — the buy-now-pay-later family, which the
    * vendor refuses without the payer's name, contact, address and date of birth. The component hands the
    * element {@link PaymentConfig.shopper} and mounts the vendor's customer form only when that prefill cannot
-   * describe the payer on its own (a business payer, or a missing name, email or billing address). The
+   * describe the payer on its own (a missing name, email or billing address, for a private or a business payer). The
    * PROCESSOR decides this, so no vendor method list is hardcoded here.
    */
   requiresCustomerData: boolean;
   /**
    * Whether this method's SURFACE needs the purchase's figures - amount, currency, country - before it can be
-   * paid with. True for the instalment surface alone, which fetches its plan list on mount.
+   * paid with. True for the Paylater surfaces, which fetch their plan list and credit agreement draft on mount.
    */
   needsAmountData: boolean;
   /**
@@ -111,8 +111,8 @@ export interface ShopperPrefill {
    */
   mobile?: string;
   /**
-   * The company the shopper is buying for. Present ⇒ the customer form is switched to B2B, which is a
-   * different form with different mandatory fields, not a B2C form with a company name typed into it.
+   * The company the shopper is buying for. Present ⇒ the customer is declared B2B, which the vendor treats as a
+   * different payer with different mandatory fields (the company type, asked by the method element itself).
    */
   company?: string;
   billingAddress?: ShopperPrefillAddress;
@@ -133,7 +133,7 @@ export interface PaymentConfig {
    * own `setBasketData`. WITHOUT any method surcharge; each method carries its own.
    */
   amount: number;
-  /** ISO-3166 alpha-2 country of the purchase, when the cart names one - part of the instalment plan fetch. */
+  /** ISO-3166 alpha-2 country of the purchase, when the cart names one - part of the Paylater terms fetch. */
   country?: string;
   /**
    * WHO is buying, as the PROCESSOR resolved it from the cart's billing address: `B2B` when it names a company,

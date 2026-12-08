@@ -14,8 +14,16 @@ export const CUSTOMER_DATA_METHOD_CODES: ReadonlySet<string> = new Set<string>([
 /** Codes whose answer ends in bank-transfer instructions the checkout must show. Prepayment alone. */
 const TRANSFER_INSTRUCTION_METHOD_CODES: ReadonlySet<string> = new Set<string>(['prepayment']);
 
-/** Codes whose surface needs the purchase's amount, currency and country before it can be paid with. */
-const AMOUNT_DATA_METHOD_CODES: ReadonlySet<string> = new Set<string>(['paylater-installment']);
+/**
+ * Codes whose surface needs the purchase's amount, currency and country before it can be paid with: the Paylater
+ * family. The instalment surface fetches its plan list from them, and the invoice and direct-debit surfaces fetch
+ * the credit agreement draft (SECCI) the shopper must be able to download - without the figures neither renders.
+ */
+const AMOUNT_DATA_METHOD_CODES: ReadonlySet<string> = new Set<string>([
+  'paylater-invoice',
+  'paylater-installment',
+  'paylater-direct-debit',
+]);
 
 /** The one method Click to Pay rides on. */
 const CLICK_TO_PAY_HOST_CODE = 'card';

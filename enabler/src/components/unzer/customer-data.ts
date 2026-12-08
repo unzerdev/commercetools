@@ -117,11 +117,13 @@ function usableResourceId(id: string | undefined): string | undefined {
 }
 
 /**
- * Whether the vendor's customer form has to be shown: only when the prefill cannot describe a private payer on its
- * own. A business payer always gets it, because the vendor's company fields are never prefilled.
+ * Whether the vendor's customer form has to be shown: only when the prefill cannot describe the payer on its own -
+ * a missing name, email or billing address. A business payer is no exception: the company name travels in the
+ * prefill, and the one company field the cart cannot know, the company type, is asked by the method element
+ * itself once the customer is declared B2B, so the full form would only repeat what the cart already says.
  */
-export function customerFormNeeded(prefill: ShopperPrefill | undefined, customerType: 'B2B' | 'B2C'): boolean {
-  if (!prefill || customerType === 'B2B' || prefill.company) {
+export function customerFormNeeded(prefill: ShopperPrefill | undefined): boolean {
+  if (!prefill) {
     return true;
   }
   const address = prefill.billingAddress;
@@ -188,8 +190,8 @@ function toVendorAddress(address: ShopperPrefillAddress | undefined): Record<str
  * creating a second one the vendor would refuse.
  *
  * `customerSettings.type` and `companyInfo` travel in the same object rather than in a second call, because
- * they describe the same resource: a company makes the purchase a BUSINESS one, which is a different form with
- * different mandatory fields. The company itself is decided by WHERE it comes from - `prefill.company` wins
+ * they describe the same resource: a company makes the purchase a BUSINESS one, a different payer with
+ * different mandatory fields - the method element then asks the company type itself. The company itself is decided by WHERE it comes from - `prefill.company` wins
  * whenever the key is PRESENT, empty string included, because a host that states the shopper's company states
  * its absence the same way and an absent company has to be able to turn the switch OFF. The billing address is
  * only a fallback for a host that says nothing at all; reading it unconditionally made a company left on the

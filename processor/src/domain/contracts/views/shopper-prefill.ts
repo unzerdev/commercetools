@@ -9,7 +9,7 @@ export interface ShopperPrefill extends Shopper {
   vendorCustomerId?: string;
   phone?: string;
   mobile?: string;
-  /** Present switches the vendor form to B2B. */
+  /** Present declares the vendor customer B2B. */
   company?: string;
   billingAddress?: ShopperPrefillAddress;
   shippingAddress?: ShopperPrefillAddress;
