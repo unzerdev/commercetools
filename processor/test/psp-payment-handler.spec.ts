@@ -357,6 +357,23 @@ describe('PspPaymentHandler - pay', () => {
   });
 
   /**
+   * The PLUGIN TYPE the vendor files the payment under, in BOTH booking flows: it is the vendor's own name for
+   * this integration, never the integrator's, whichever transaction the payment is booked with.
+   */
+  it.each(['charge', 'authorize'] as const)(
+    'names the plugin unzerdev/commercetools in the metadata of a %s',
+    async (bookingMode) => {
+      const client = fakeClient();
+      await handler(client).pay(cfg, { ...baseReq, bookingMode });
+
+      expect((client.baskets.createMetadata as jest.Mock).mock.calls[0]![1]).toMatchObject({
+        pluginType: 'unzerdev/commercetools',
+      });
+      expect((client.payments[bookingMode] as jest.Mock).mock.calls[0]![1]).toMatchObject({ metadataId: 's-mtd-33' });
+    },
+  );
+
+  /**
    * `toUnzerMetadata` derives its whole body from `StoreConfig.connector` / `.integrator` - deployment
    * constants with no per-payment input - so a metadata resource per payment sends a byte-identical
    * `POST /v1/metadata` on every charge and mints a vendor resource that persists. One shared handler

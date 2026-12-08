@@ -119,6 +119,7 @@
     "nwsapi": "2.2.7"
   },
   "overrides": {
+    "websocket-driver": "0.8.3",
     "@types/json-stable-stringify": "1.0.36",
     "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-jest-dom": "^5.10.1",
