@@ -37,7 +37,7 @@ export function transferInstructions(processing: Record<string, unknown> | undef
 export function toUnzerMetadata(cfg: StoreConfig): UnzerMetadata {
   return {
     shopType: 'commercetools',
-    pluginType: `${cfg.connector.creator}/${cfg.connector.name}`,
+    pluginType: cfg.connector.pluginType,
     pluginVersion: cfg.connector.version,
     integrator: cfg.integrator,
   };

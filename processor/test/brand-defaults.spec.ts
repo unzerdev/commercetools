@@ -41,7 +41,7 @@ const REQUIRED_BRAND_DEFAULT_KEYS: StringBrandDefaultKey[] = [
   'paymentInterface',
   'telemetryHeaderName',
   'integrator',
-  'shoppingCartExtension',
+  'pluginType',
   'customObjectContainer',
   // The per-store payment-methods container: empty would leave the payment-methods
   // repository writing to a container with no name.

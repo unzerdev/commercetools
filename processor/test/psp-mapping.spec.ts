@@ -6,8 +6,11 @@ import {
   timingSafeEquals,
   toPaymentDetails,
   toProviderOperations,
+  toUnzerMetadata,
   transferInstructions,
 } from '../src/providers/psp/mapping';
+import { pspManifest } from '../src/providers/psp';
+import { storeConfig } from './support/store-config';
 import { mapProviderStatus, toRawStatus } from '../src/providers/psp/status';
 import { readStringField } from '../src/domain';
 import type { UnzerPayment, UnzerTransaction } from '../src/providers/psp/client';
@@ -535,6 +538,26 @@ describe('readStringField - the domain reader over an opaque custom-field map', 
  * account the shopper must transfer to. Those values live only on the vendor's `processing` block, so a
  * checkout that drops them leaves the shopper with an order they cannot pay.
  */
+/**
+ * The METADATA resource the vendor files every payment under. The plugin type is the vendor's own name for this
+ * integration, `unzerdev/commercetools`; the integrator's name must not appear in it.
+ */
+describe('toUnzerMetadata', () => {
+  it('names the plugin by the vendor repository and leaves every other field as it was', () => {
+    expect(toUnzerMetadata(storeConfig())).toEqual({
+      shopType: 'commercetools',
+      pluginType: 'unzerdev/commercetools',
+      pluginVersion: '0.0.0-test',
+      integrator: 'Logeecom',
+    });
+  });
+
+  it('takes the plugin type from the shipped brand defaults, never from the integrator', () => {
+    expect(pspManifest.brandDefaults.pluginType).toBe('unzerdev/commercetools');
+    expect(JSON.stringify(toUnzerMetadata(storeConfig()))).not.toContain('unzer-commercetools');
+  });
+});
+
 describe('transferInstructions', () => {
   it('lifts the account off the processing block as a display action', () => {
     expect(

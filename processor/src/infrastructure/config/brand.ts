@@ -8,7 +8,7 @@ export interface Brand {
   telemetryHeaderName: string;
   telemetry: {
     integrator: string;
-    shoppingCartExtension: string;
+    pluginType: string;
   };
   customObjectContainer: string;
   paymentMethodsContainer: string;
@@ -29,7 +29,7 @@ export function resolveBrand(d: BrandDefaults): Brand {
     telemetryHeaderName: d.telemetryHeaderName,
     telemetry: {
       integrator: d.integrator,
-      shoppingCartExtension: d.shoppingCartExtension,
+      pluginType: d.pluginType,
     },
     customObjectContainer: d.customObjectContainer,
     paymentMethodsContainer: d.paymentMethodsContainer,

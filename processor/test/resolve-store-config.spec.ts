@@ -154,15 +154,13 @@ describe('resolveStoreConfig (layered: the __default__ scope ▷ the store’s o
     expect(cfg.endpoints.webhookUrl).toBeUndefined();
   });
 
-  it('builds the connector identity the vendor is told about — npm author, brand cart label, our version', async () => {
-    // The other half of the telemetry contract. `telemetry.spec.ts` proves this identity reaches the
-    // WIRE (in both headers); this proves the resolver assembles it from the right three sources, so
-    // each distribution announces its OWN cart label rather than the base brand.
+  it('builds the connector identity the vendor is told about — the brand plugin type and our version', async () => {
+    // The plugin type is the VENDOR's name for this integration, read verbatim from the brand defaults: it is
+    // never assembled from the npm author, which named the integrator instead of the plugin.
     const cfg = await resolveStoreConfig('main-store');
 
     expect(cfg.connector).toEqual({
-      creator: packageJSON.author,
-      name: pspManifest.brandDefaults.shoppingCartExtension,
+      pluginType: 'unzerdev/commercetools',
       version: packageJSON.version,
     });
   });

@@ -57,8 +57,7 @@ function assembleStoreConfig(
 
   const brand = getBrand();
   const connector: ConnectorIdentity = {
-    creator: packageJSON.author,
-    name: brand.telemetry.shoppingCartExtension,
+    pluginType: brand.telemetry.pluginType,
     version: packageJSON.version,
   };
   return {

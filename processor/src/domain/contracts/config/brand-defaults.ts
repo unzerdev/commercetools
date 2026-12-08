@@ -5,7 +5,8 @@ export interface BrandDefaults {
   paymentInterface: string;
   telemetryHeaderName: string;
   integrator: string;
-  shoppingCartExtension: string;
+  /** The `pluginType` the vendor metadata names this integration by: the vendor's own repository, `<owner>/<repo>`. */
+  pluginType: string;
   /** Custom Object container for per-store connection config. */
   customObjectContainer: string;
   /** Custom Object container for per-store payment-methods config. */
