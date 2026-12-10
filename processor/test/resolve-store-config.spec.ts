@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { StoreConfig, StoredStoreConfig } from '../src/domain';
 import packageJSON from '../package.json';
+import paymentsSdkPackageJSON from '@commercetools/connect-payments-sdk/package.json';
 import { pspManifest } from '../src/providers/psp';
 import * as StoreConfigRepo from '../src/infrastructure/persistence/store-config.repository';
-import { resolveDefaultStoreConfig, resolveStoreConfig } from '../src/infrastructure/config/resolve-store-config';
+import {
+  commercetoolsShopVersion,
+  resolveDefaultStoreConfig,
+  resolveStoreConfig,
+} from '../src/infrastructure/config/resolve-store-config';
 import * as Context from '../src/infrastructure/bootstrap/libs/fastify/context/context';
 import { resolveStoreKey } from '../src/infrastructure/config/store-key';
 import { getConfig } from '../src/infrastructure/config/config';
@@ -161,8 +166,23 @@ describe('resolveStoreConfig (layered: the __default__ scope ▷ the store’s o
 
     expect(cfg.connector).toEqual({
       pluginType: 'unzerdev/commercetools',
+      shopVersion: paymentsSdkPackageJSON.version,
       version: packageJSON.version,
     });
+  });
+
+  /**
+   * `shopVersion` is the INSTALLED payments SDK's version, and never empty: a package that names no version falls
+   * back to a fixed marker rather than sending the vendor an empty field.
+   */
+  it.each([
+    ['1.2.0', '1.2.0'],
+    [' 2.0.1 ', '2.0.1'],
+    ['', 'unknown'],
+    ['   ', 'unknown'],
+    [undefined, 'unknown'],
+  ])('resolves the shop version %p to %p', (installed, expected) => {
+    expect(commercetoolsShopVersion(installed)).toBe(expected);
   });
 
   it('passes an opaque settings document through untouched — no mode stamp, no default fabrication', async () => {

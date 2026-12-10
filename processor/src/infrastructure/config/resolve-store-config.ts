@@ -7,6 +7,7 @@ import type {
 } from '../../domain';
 import { deepMerge, DEFAULT_SCOPE_STORE_KEY } from '../../domain';
 import packageJSON from '../../../package.json';
+import paymentsSdkPackageJSON from '@commercetools/connect-payments-sdk/package.json';
 import { encryptionKeyConfigured, webhookUrlToken } from '../crypto/crypto';
 import { readStoreConfigObject, readStoreConfigObjects } from '../persistence/store-config.repository';
 import { getBrand } from './brand';
@@ -43,6 +44,18 @@ function toLayer(entry: Partial<StoredStoreConfig> | null | undefined): MergeLay
   return layer;
 }
 
+/** What `shopVersion` falls back to when the installed SDK names no version, so the field is never empty. */
+const UNKNOWN_SHOP_VERSION = 'unknown';
+
+/**
+ * The commercetools version the vendor metadata reports as `shopVersion`: the INSTALLED payments SDK's own version,
+ * read from its package rather than from our dependency range, which would turn into `^x.y` once the pin is loosened.
+ */
+export function commercetoolsShopVersion(installed: string | undefined): string {
+  const version = installed?.trim();
+  return version ? version : UNKNOWN_SHOP_VERSION;
+}
+
 /** The shared resolution tail both paths run: pick the active environment, take its credentials, apply brand identity. */
 function assembleStoreConfig(
   storeKey: string,
@@ -58,6 +71,7 @@ function assembleStoreConfig(
   const brand = getBrand();
   const connector: ConnectorIdentity = {
     pluginType: brand.telemetry.pluginType,
+    shopVersion: commercetoolsShopVersion(paymentsSdkPackageJSON.version),
     version: packageJSON.version,
   };
   return {

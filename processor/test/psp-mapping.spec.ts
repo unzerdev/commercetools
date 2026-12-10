@@ -546,6 +546,7 @@ describe('toUnzerMetadata', () => {
   it('names the plugin by the vendor repository and leaves every other field as it was', () => {
     expect(toUnzerMetadata(storeConfig())).toEqual({
       shopType: 'commercetools',
+      shopVersion: '0.0.0-test-sdk',
       pluginType: 'unzerdev/commercetools',
       pluginVersion: '0.0.0-test',
       integrator: 'Logeecom',

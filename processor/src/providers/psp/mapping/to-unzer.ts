@@ -33,10 +33,14 @@ export function transferInstructions(processing: Record<string, unknown> | undef
   };
 }
 
-/** The metadata resource body identifying this integration to Unzer support. No `shopVersion`: commercetools is versionless. */
+/**
+ * The metadata resource body identifying this integration to Unzer support. commercetools is versionless, so
+ * `shopVersion` is the version of the commercetools payments SDK the connector runs on.
+ */
 export function toUnzerMetadata(cfg: StoreConfig): UnzerMetadata {
   return {
     shopType: 'commercetools',
+    shopVersion: cfg.connector.shopVersion,
     pluginType: cfg.connector.pluginType,
     pluginVersion: cfg.connector.version,
     integrator: cfg.integrator,

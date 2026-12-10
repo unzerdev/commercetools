@@ -361,12 +361,13 @@ describe('PspPaymentHandler - pay', () => {
    * this integration, never the integrator's, whichever transaction the payment is booked with.
    */
   it.each(['charge', 'authorize'] as const)(
-    'names the plugin unzerdev/commercetools in the metadata of a %s',
+    'names the plugin and the shop version in the metadata of a %s',
     async (bookingMode) => {
       const client = fakeClient();
       await handler(client).pay(cfg, { ...baseReq, bookingMode });
 
       expect((client.baskets.createMetadata as jest.Mock).mock.calls[0]![1]).toMatchObject({
+        shopVersion: '0.0.0-test-sdk',
         pluginType: 'unzerdev/commercetools',
       });
       expect((client.payments[bookingMode] as jest.Mock).mock.calls[0]![1]).toMatchObject({ metadataId: 's-mtd-33' });

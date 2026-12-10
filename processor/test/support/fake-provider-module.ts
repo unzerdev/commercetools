@@ -77,7 +77,7 @@ export function makeFakePorts(): CorePorts {
         credentials: {},
         // Opaque provider settings - empty: this connector has no provider-owned settings document.
         settings: {},
-        connector: { pluginType: 'unzerdev/commercetools', version: '0.0.0-test' },
+        connector: { pluginType: 'unzerdev/commercetools', shopVersion: '0.0.0-test-sdk', version: '0.0.0-test' },
         telemetry: { name: 'X-Telemetry' },
         endpoints: { webhookUrl: FAKE_WEBHOOK_URL },
         requestTimeoutMs: 30000,
@@ -95,7 +95,7 @@ export function makeFakePorts(): CorePorts {
         credentials: {},
         // Opaque provider settings - empty: this connector has no provider-owned settings document.
         settings: {},
-        connector: { pluginType: 'unzerdev/commercetools', version: '0.0.0-test' },
+        connector: { pluginType: 'unzerdev/commercetools', shopVersion: '0.0.0-test-sdk', version: '0.0.0-test' },
         telemetry: { name: 'X-Telemetry' },
         endpoints: { webhookUrl: FAKE_WEBHOOK_URL },
         requestTimeoutMs: 30000,

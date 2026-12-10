@@ -44,7 +44,7 @@ const storeConfig = (): StoreConfig => ({
   host: 'http://localhost:8080',
   vendorHosts: { sandbox: 'http://localhost:8080', live: 'http://localhost:8080' },
   integrator: 'PSP',
-  connector: { pluginType: 'unzerdev/commercetools', version: '0.0.0-test' },
+  connector: { pluginType: 'unzerdev/commercetools', shopVersion: '0.0.0-test-sdk', version: '0.0.0-test' },
   credentials: { apiKeyId: 'key-id', apiSecret: 'api-secret', merchantId: 'merchant-1' },
   settings: {},
   telemetry: { name: 'X-Psp-ServerMetaInfo' },

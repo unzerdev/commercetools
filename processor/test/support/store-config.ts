@@ -23,7 +23,7 @@ export function storeConfig(overrides: Partial<StoreConfig> = {}): StoreConfig {
     host: HOST,
     vendorHosts: { sandbox: HOST, live: pspManifest.brandDefaults.defaultHostLive },
     integrator: 'Logeecom',
-    connector: { pluginType: 'unzerdev/commercetools', version: '0.0.0-test' },
+    connector: { pluginType: 'unzerdev/commercetools', shopVersion: '0.0.0-test-sdk', version: '0.0.0-test' },
     credentials: {
       apiKeyId: 'test-api-key-id',
       apiSecret: 'test-api-secret',
